@@ -1,0 +1,8 @@
+homepage/
+node_modules/
+.local/
+test-results/
+*.log
+*.zip
+*.tar.gz
+agents.md

@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#6246e5" />
+    <meta
+      name="description"
+      content="Arrange your photos into beautiful grids. A free, private image grid maker with precise layouts, crop controls and high-resolution exports. Everything stays in your browser."
+    />
+    <title>Imgrid — A little order for your images</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <svg
+      class="icon-defs"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="i-grid" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24">
+          <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" />
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24">
+          <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24">
+          <path d="m9 5-6 6 6 6M3 11h11a6 6 0 0 1 6 6" />
+        </symbol>
+        <symbol id="i-redo" viewBox="0 0 24 24">
+          <path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6" />
+        </symbol>
+        <symbol id="i-image" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="8" cy="8" r="1.5" />
+          <path d="m3 17 5-5 4 4 4-7 5 8" />
+        </symbol>
+        <symbol id="i-shuffle" viewBox="0 0 24 24">
+          <path
+            d="m17 3 4 4-4 4m0 2 4 4-4 4M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-2 4-4m4-2c1-2 2-4 4-4h3"
+          />
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </symbol>
+        <symbol id="i-rotate" viewBox="0 0 24 24">
+          <path d="M3 10a9 9 0 1 1 2 8M3 3v7h7" />
+        </symbol>
+        <symbol id="i-fit" viewBox="0 0 24 24">
+          <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
+          <rect x="7" y="7" width="10" height="10" rx="1" />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="m5 12 4 4L19 6" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+          <path d="m6 6 12 12M6 18 18 6" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path d="M16 8V3H3v13h5" />
+        </symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24">
+          <path d="M4 7h16M4 17h16" />
+          <circle cx="9" cy="7" r="3" />
+          <circle cx="15" cy="17" r="3" />
+        </symbol>
+      </defs>
+    </svg>
+    <a class="skip-link" href="#workspace">Skip to canvas</a>
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Imgrid home"
+        ><img src="assets/favicon.svg" width="34" height="34" alt="" /><span
+          >imgrid<span class="brand-dot">.</span></span
+        ></a
+      >
+      <span class="header-divider"></span
+      ><span class="app-description">A little order for your images</span>
+      <div class="header-actions">
+        <span class="privacy"
+          ><svg class="icon"><use href="#i-lock" /></svg> Made on your
+          device</span
+        >
+        <button
+          id="project-button"
+          class="button quiet"
+          aria-expanded="false"
+          aria-controls="project-menu"
+        >
+          Project <span class="chevron"></span>
+        </button>
+        <button id="open-export" class="button primary">
+          <svg class="icon"><use href="#i-download" /></svg> Export grid
+        </button>
+      </div>
+      <div id="project-menu" class="popover" hidden>
+        <button data-action="save-project">
+          Save project… <kbd>Ctrl S</kbd>
+        </button>
+        <button data-action="open-project">Open project…</button>
+        <button data-action="new-project">New project</button>
+        <button data-action="help">Help & shortcuts</button>
+        <a
+          href="https://github.com/hcholm/imgrid"
+          target="_blank"
+          rel="noreferrer"
+          >Source on GitHub</a
+        >
+        <a href="https://hch.no/">More by HC Holm</a>
+      </div>
+    </header>
+    <main class="editor">
+      <aside class="settings-panel" aria-label="Grid settings">
+        <div class="panel-title">
+          <svg class="icon"><use href="#i-sliders" /></svg>
+          <h1>Your grid</h1>
+          <button class="text-button" id="reset-settings">Reset</button>
+        </div>
+        <div class="settings-scroll">
+          <section class="control-section">
+            <h2>Layout</h2>
+            <div class="layout-options" role="group" aria-label="Grid layout">
+              <button
+                class="layout-option active"
+                data-layout="grid"
+                aria-pressed="true"
+              >
+                <span class="layout-preview regular"
+                  ><i></i><i></i><i></i><i></i><i></i><i></i></span
+                >Grid
+              </button>
+              <button
+                class="layout-option"
+                data-layout="featured"
+                aria-pressed="false"
+              >
+                <span class="layout-preview featured"
+                  ><i></i><i></i><i></i><i></i><i></i><i></i></span
+                >Featured
+              </button>
+              <button
+                class="layout-option"
+                data-layout="rows"
+                aria-pressed="false"
+              >
+                <span class="layout-preview row"><i></i><i></i><i></i></span>Row
+              </button>
+              <button
+                class="layout-option"
+                data-layout="column"
+                aria-pressed="false"
+              >
+                <span class="layout-preview column"><i></i><i></i><i></i></span
+                >Column
+              </button>
+            </div>
+            <label class="field-label" for="columns"
+              >Columns <output data-output="columns">3</output></label
+            >
+            <input
+              id="columns"
+              data-setting="columns"
+              type="range"
+              min="1"
+              max="12"
+              value="3"
+            />
+          </section>
+          <section class="control-section">
+            <h2>Canvas size <span class="unit">px</span></h2>
+            <label class="sr-only" for="size-preset">Canvas size preset</label>
+            <select id="size-preset">
+              <option value="2400x1600">Landscape · 3:2</option>
+              <option value="2000x2000">Square · 1:1</option>
+              <option value="1600x2400">Portrait · 2:3</option>
+              <option value="2560x1440">Widescreen · 16:9</option>
+              <option value="1080x1350">Social portrait · 4:5</option>
+              <option value="1080x1920">Story · 9:16</option>
+              <option value="3508x2480">A4 landscape · 300 ppi</option>
+              <option value="2480x3508">A4 portrait · 300 ppi</option>
+              <option value="custom">Custom dimensions</option>
+            </select>
+            <div class="dimension-fields">
+              <label
+                ><span>Width</span
+                ><input
+                  data-setting="width"
+                  id="canvas-width"
+                  type="number"
+                  min="64"
+                  max="10000"
+                  value="2400" /></label
+              ><button
+                id="swap-size"
+                class="icon-button"
+                title="Swap width and height"
+                aria-label="Swap width and height"
+              >
+                ⇄</button
+              ><label
+                ><span>Height</span
+                ><input
+                  data-setting="height"
+                  id="canvas-height"
+                  type="number"
+                  min="64"
+                  max="10000"
+                  value="1600"
+              /></label>
+            </div>
+          </section>
+          <section class="control-section">
+            <h2>Spacing & style</h2>
+            <label class="field-label" for="gap"
+              >Image spacing <output data-output="gap">24 px</output></label
+            ><input
+              id="gap"
+              data-setting="gap"
+              type="range"
+              min="0"
+              max="160"
+              value="24"
+            />
+            <label class="field-label" for="padding"
+              >Outer margin <output data-output="padding">48 px</output></label
+            ><input
+              id="padding"
+              data-setting="padding"
+              type="range"
+              min="0"
+              max="240"
+              value="48"
+            />
+            <label class="field-label" for="radius"
+              >Round corners <output data-output="radius">0 px</output></label
+            ><input
+              id="radius"
+              data-setting="radius"
+              type="range"
+              min="0"
+              max="160"
+              value="0"
+            />
+            <div class="color-row">
+              <label for="background">Background</label
+              ><span class="color-control"
+                ><span data-color-value="background">#FFFFFF</span
+                ><input
+                  id="background"
+                  data-setting="background"
+                  type="color"
+                  value="#ffffff"
+              /></span>
+            </div>
+            <div class="swatches" aria-label="Background presets">
+              <button
+                data-color="#ffffff"
+                style="--swatch: #ffffff"
+                aria-label="White background"
+              ></button
+              ><button
+                data-color="#191a22"
+                style="--swatch: #191a22"
+                aria-label="Ink background"
+              ></button
+              ><button
+                data-color="#eee9e2"
+                style="--swatch: #eee9e2"
+                aria-label="Warm paper background"
+              ></button
+              ><button
+                data-color="#e3e9e7"
+                style="--swatch: #e3e9e7"
+                aria-label="Sage background"
+              ></button
+              ><button
+                data-color="#e9e3f7"
+                style="--swatch: #e9e3f7"
+                aria-label="Lilac background"
+              ></button
+              ><button
+                data-color="#f5ddd4"
+                style="--swatch: #f5ddd4"
+                aria-label="Peach background"
+              ></button>
+            </div>
+            <label class="checkbox-row"
+              ><input data-setting="transparent" type="checkbox" />Transparent
+              background</label
+            >
+            <details>
+              <summary>Image borders</summary>
+              <label class="field-label" for="border"
+                >Border width <output data-output="border">0 px</output></label
+              ><input
+                id="border"
+                data-setting="border"
+                type="range"
+                min="0"
+                max="40"
+                value="0"
+              />
+              <div class="color-row">
+                <label for="border-color">Border colour</label
+                ><input
+                  id="border-color"
+                  data-setting="borderColor"
+                  type="color"
+                  value="#ffffff"
+                />
+              </div>
+            </details>
+          </section>
+          <section class="control-section">
+            <h2>Image defaults</h2>
+            <label class="sr-only" for="default-fit">Default image fit</label
+            ><select id="default-fit" data-setting="fit">
+              <option value="cover">Fill cell · crop to fit</option>
+              <option value="contain">Fit whole image</option>
+              <option value="stretch">Stretch to cell</option>
+            </select>
+            <p class="hint">Fine-tune individual images by selecting them.</p>
+            <label class="field-label" for="labels">Contact-sheet labels</label
+            ><select id="labels" data-setting="labels">
+              <option value="none">No labels</option>
+              <option value="filename">Filenames</option>
+              <option value="number">Image numbers</option>
+              <option value="caption">Custom captions</option>
+            </select>
+            <div id="label-options" hidden>
+              <label class="field-label" for="label-size"
+                >Text size <output data-output="labelSize">28 px</output></label
+              ><input
+                id="label-size"
+                data-setting="labelSize"
+                type="range"
+                min="12"
+                max="80"
+                value="28"
+              />
+              <div class="color-row">
+                <label for="label-color">Text colour</label
+                ><input
+                  id="label-color"
+                  data-setting="labelColor"
+                  type="color"
+                  value="#282733"
+                />
+              </div>
+              <div class="color-row">
+                <label for="label-background">Label background</label
+                ><input
+                  id="label-background"
+                  data-setting="labelBackground"
+                  type="color"
+                  value="#ffffff"
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="panel-footer">
+          <svg class="icon"><use href="#i-lock" /></svg> Your images stay yours.
+          Always.
+        </div>
+      </aside>
+      <section
+        class="workspace"
+        id="workspace"
+        aria-label="Image grid workspace"
+      >
+        <div class="workspace-toolbar">
+          <div class="toolbar-group">
+            <span class="workspace-label">CANVAS</span
+            ><span class="toolbar-separator"></span
+            ><button
+              id="undo"
+              class="icon-button"
+              aria-label="Undo"
+              title="Undo (Ctrl Z)"
+              disabled
+            >
+              <svg class="icon"><use href="#i-undo" /></svg></button
+            ><button
+              id="redo"
+              class="icon-button"
+              aria-label="Redo"
+              title="Redo (Ctrl Shift Z)"
+              disabled
+            >
+              <svg class="icon"><use href="#i-redo" /></svg>
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <button class="button small quiet" id="shuffle">
+              <svg class="icon"><use href="#i-shuffle" /></svg> Shuffle</button
+            ><button class="button small quiet" id="fit-view">
+              <svg class="icon"><use href="#i-fit" /></svg> Fit view</button
+            ><label class="sr-only" for="view-zoom">Canvas preview zoom</label
+            ><select id="view-zoom" class="zoom-select">
+              <option value="fit">Fit</option>
+              <option value="0.25">25%</option>
+              <option value="0.5">50%</option>
+              <option value="0.75">75%</option>
+              <option value="1">100%</option>
+            </select>
+          </div>
+        </div>
+        <div class="canvas-viewport" id="canvas-viewport">
+          <div id="empty-state" class="empty-state">
+            <div class="empty-art" aria-hidden="true">
+              <div class="art-tile tile-one">
+                <span class="sun"></span><span class="mountain"></span>
+              </div>
+              <div class="art-tile tile-two">
+                <span class="sun"></span><span class="mountain"></span>
+              </div>
+              <div class="art-tile tile-three">
+                <span class="sun"></span><span class="mountain"></span>
+              </div>
+              <div class="art-tile tile-four">
+                <svg><use href="#i-plus" /></svg>
+              </div>
+              <span class="art-spark spark-one">✦</span
+              ><span class="art-spark spark-two">✦</span>
+            </div>
+            <span class="eyebrow">YOUR PHOTOS. BEAUTIFULLY TOGETHER.</span>
+            <h2>Good things come in grids.</h2>
+            <p>
+              Drop a few images here and make something<br
+                class="desktop-break"
+              />
+              worth putting together.
+            </p>
+            <button class="button primary large" data-action="add">
+              <svg class="icon"><use href="#i-plus" /></svg> Add your images
+            </button>
+            <span class="empty-or"
+              >or
+              <button id="load-demo" class="text-button">
+                try a sample collection
+              </button></span
+            >
+            <span class="file-types"
+              >JPG, PNG, WebP, GIF, AVIF & SVG · No uploads. No account.</span
+            >
+          </div>
+          <div class="canvas-container" id="canvas-container" hidden>
+            <canvas id="preview" aria-label="Your image grid preview"></canvas>
+            <div
+              id="cell-overlays"
+              class="cell-overlays"
+              role="group"
+              aria-label="Select or rearrange images in the grid"
+            ></div>
+          </div>
+          <div id="drop-overlay" class="drop-overlay" hidden>
+            <svg class="icon"><use href="#i-upload" /></svg
+            ><strong>Drop images to add them</strong
+            ><span>Make room for a few more.</span>
+          </div>
+        </div>
+        <footer class="workspace-status">
+          <span id="canvas-status"
+            >2400 × 1600 px <span class="status-dot">·</span> 3:2</span
+          ><span id="interaction-hint"
+            >A blank canvas. A few possibilities.</span
+          ><button
+            class="text-button"
+            data-action="help"
+            aria-label="Help and keyboard shortcuts"
+          >
+            Shortcuts <kbd>?</kbd>
+          </button>
+        </footer>
+      </section>
+      <aside class="images-panel" aria-label="Your images">
+        <div class="panel-title">
+          <h2>Images <span id="image-count" class="count-badge">0</span></h2>
+          <button
+            class="icon-button add-mini"
+            data-action="add"
+            aria-label="Add images"
+            title="Add images"
+          >
+            <svg class="icon"><use href="#i-plus" /></svg>
+          </button>
+        </div>
+        <div class="image-panel-scroll">
+          <button class="upload-box" data-action="add">
+            <svg class="icon"><use href="#i-upload" /></svg
+            ><strong>Drop or browse images</strong
+            ><span>You can also paste from clipboard</span>
+          </button>
+          <div id="library-actions" class="library-actions" hidden>
+            <button class="text-button" id="select-all">Select all</button
+            ><label class="sr-only" for="sort-images">Sort images</label
+            ><select id="sort-images">
+              <option value="">Sort images</option>
+              <option value="name">Filename A–Z</option>
+              <option value="name-desc">Filename Z–A</option>
+              <option value="oldest">Date · oldest first</option>
+              <option value="newest">Date · newest first</option>
+              <option value="size">Largest first</option>
+            </select>
+          </div>
+          <div
+            id="image-list"
+            class="image-list"
+            role="listbox"
+            aria-label="Image library"
+            aria-multiselectable="true"
+          ></div>
+          <div id="library-empty" class="library-empty">
+            <svg class="icon"><use href="#i-image" /></svg>
+            <p>Your collection starts here.</p>
+            <span
+              >Add images to arrange, crop,<br />and find your perfect
+              fit.</span
+            >
+          </div>
+          <section id="selection-editor" class="selection-editor" hidden>
+            <div class="selection-heading">
+              <h3 id="selection-title">Image settings</h3>
+              <button class="text-button" id="deselect">Deselect</button>
+            </div>
+            <p class="hint" id="selected-description"></p>
+            <label class="field-label" for="image-fit">Image fit</label
+            ><select id="image-fit" data-image="fit">
+              <option value="inherit">Use grid default</option>
+              <option value="cover">Fill cell</option>
+              <option value="contain">Fit whole image</option>
+              <option value="stretch">Stretch</option>
+            </select>
+            <label class="field-label" for="image-zoom"
+              >Crop zoom <output id="image-zoom-value">100%</output></label
+            ><input
+              id="image-zoom"
+              data-image="zoom"
+              type="range"
+              min="1"
+              max="5"
+              step="0.01"
+              value="1"
+            />
+            <label class="field-label" for="image-x">Horizontal position</label
+            ><input
+              id="image-x"
+              data-image="x"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.5"
+            />
+            <label class="field-label" for="image-y">Vertical position</label
+            ><input
+              id="image-y"
+              data-image="y"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.5"
+            />
+            <div class="image-tool-buttons">
+              <button class="button small" id="rotate-image" title="Rotate 90°">
+                <svg class="icon"><use href="#i-rotate" /></svg> Rotate</button
+              ><button
+                class="button small"
+                id="flip-image-x"
+                title="Flip horizontally"
+              >
+                Flip H</button
+              ><button
+                class="button small"
+                id="flip-image-y"
+                title="Flip vertically"
+              >
+                Flip V
+              </button>
+            </div>
+            <label class="field-label" for="image-filter"
+              >Colour treatment</label
+            ><select id="image-filter" data-image="filter">
+              <option value="none">Original</option>
+              <option value="grayscale">Black & white</option>
+              <option value="sepia">Warm sepia</option>
+              <option value="vivid">Vivid</option>
+            </select>
+            <label class="field-label" for="image-caption">Caption</label
+            ><input
+              id="image-caption"
+              data-image="caption"
+              type="text"
+              maxlength="300"
+              placeholder="Give this moment a name"
+            />
+            <div class="image-tool-buttons">
+              <button
+                class="button small"
+                id="move-earlier"
+                title="Move selection earlier"
+              >
+                Earlier</button
+              ><button
+                class="button small"
+                id="move-later"
+                title="Move selection later"
+              >
+                Later
+              </button>
+            </div>
+            <button class="text-button" id="reset-image">
+              Reset image adjustments
+            </button>
+            <div class="selection-footer">
+              <button class="button small" id="duplicate">
+                <svg class="icon"><use href="#i-copy" /></svg> Duplicate</button
+              ><button class="button small danger" id="remove">
+                <svg class="icon"><use href="#i-trash" /></svg> Remove
+              </button>
+            </div>
+          </section>
+        </div>
+        <div class="panel-footer">
+          Drag to reorder <span>·</span> Shift-click to select
+        </div>
+      </aside>
+    </main>
+    <footer class="site-footer">
+      <a href="https://hch.no/">© 2026 Hans-Christian Holm</a
+      ><a
+        class="github-link"
+        href="https://github.com/hcholm/imgrid"
+        target="_blank"
+        rel="noreferrer"
+        ><svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 .8A11.2 11.2 0 0 0 8.46 22.63c.56.1.77-.24.77-.54v-2.13c-3.14.68-3.8-1.34-3.8-1.34-.51-1.3-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.73 1.17 1.73 1.17 1.01 1.74 2.65 1.24 3.3.95.1-.74.4-1.24.72-1.53-2.51-.29-5.15-1.26-5.15-5.58 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.16A10.7 10.7 0 0 1 12 6.07c.95 0 1.9.13 2.8.38 2.14-1.45 3.08-1.16 3.08-1.16.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.64 5.29-5.16 5.57.41.36.77 1.05.77 2.12v3.11c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"
+          /></svg
+        ><span>GitHub</span></a
+      >
+    </footer>
+    <input
+      id="file-input"
+      class="sr-only"
+      type="file"
+      accept="image/*"
+      multiple
+      tabindex="-1"
+    />
+    <input
+      id="project-input"
+      class="sr-only"
+      type="file"
+      accept=".imgrid,.json,application/json"
+      tabindex="-1"
+    />
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="export-dialog" aria-labelledby="export-heading">
+      <div class="dialog-heading">
+        <div>
+          <span class="eyebrow">READY WHEN YOU ARE</span>
+          <h2 id="export-heading">Take your grid with you.</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Close export">
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="export-preview-wrap">
+        <img id="export-preview" alt="Preview of your exported image grid" />
+      </div>
+      <div class="export-fields">
+        <label
+          >File name<input
+            id="export-filename"
+            type="text"
+            maxlength="80"
+            value="my-image-grid" /></label
+        ><label
+          >Format<select id="export-format">
+            <option value="png">PNG · lossless + transparency</option>
+            <option value="jpeg">JPEG · smaller photo files</option>
+            <option value="webp">WebP · compact + transparency</option>
+            <option value="pdf">PDF · print at 300 ppi</option>
+          </select></label
+        ><label
+          >Resolution<select id="export-scale">
+            <option value="1">Original canvas size · 1×</option>
+            <option value="2">Double resolution · 2×</option>
+            <option value="0.5">Half resolution · 0.5×</option>
+          </select></label
+        ><label id="quality-wrap"
+          >Quality <output id="quality-value">92%</output
+          ><input
+            id="export-quality"
+            type="range"
+            min="10"
+            max="100"
+            value="92"
+        /></label>
+      </div>
+      <p id="export-details" class="export-details"></p>
+      <p id="export-error" class="error" role="alert" hidden></p>
+      <div class="dialog-footer">
+        <span>No watermark. All yours.</span
+        ><button id="download" class="button primary">
+          <svg class="icon"><use href="#i-download" /></svg> Download grid
+        </button>
+      </div>
+    </dialog>
+    <dialog id="help-dialog" aria-labelledby="help-heading">
+      <div class="dialog-heading">
+        <h2 id="help-heading">A few handy things.</h2>
+        <button class="icon-button" data-close aria-label="Close help">
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="help-body">
+        <p>
+          Drop files anywhere, browse for images, or paste from your clipboard.
+          Your images never leave your device.
+        </p>
+        <p>
+          Click images to edit them. Use <kbd>Ctrl</kbd> / <kbd>⌘</kbd> to add
+          to your selection, or <kbd>Shift</kbd> to select a range. Drag
+          selected thumbnails or canvas cells to reorder; use Earlier / Later
+          for keyboard-friendly reordering.
+        </p>
+        <p>
+          Double-click a canvas image to enter crop mode, then drag to
+          reposition it. Press <kbd>Escape</kbd> to finish. Crop zoom and
+          position sliders give you the same controls.
+        </p>
+        <dl>
+          <dt>Undo / redo</dt>
+          <dd><kbd>Ctrl Z</kbd> / <kbd>Ctrl Shift Z</kbd></dd>
+          <dt>Select all images</dt>
+          <dd><kbd>Ctrl A</kbd></dd>
+          <dt>Remove selected</dt>
+          <dd><kbd>Delete</kbd></dd>
+          <dt>Save project</dt>
+          <dd><kbd>Ctrl S</kbd></dd>
+          <dt>Export grid</dt>
+          <dd><kbd>Ctrl E</kbd></dd>
+          <dt>Show this help</dt>
+          <dd><kbd>?</kbd></dd>
+        </dl>
+        <p>
+          On a Mac, use ⌘ instead of Ctrl. Saved
+          <strong>.imgrid</strong> projects include your original images and
+          edits, so you can return to them later. Projects aren’t saved
+          automatically.
+        </p>
+        <p>
+          JPEG and PDF use your background colour when transparency is enabled.
+          PDF is a single raster page at 300 ppi. Animated images export as a
+          still image. HEIC files need converting before import.
+        </p>
+      </div>
+    </dialog>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-heading">
+      <div class="dialog-heading">
+        <h2 id="confirm-heading">Start fresh?</h2>
+      </div>
+      <p>
+        Your current grid will be replaced. Save a project first if you want to
+        keep editing it later.
+      </p>
+      <div class="dialog-footer">
+        <button class="button" id="cancel-confirm">Keep editing</button
+        ><button class="button primary" id="accept-confirm">Continue</button>
+      </div>
+    </dialog>
+    <noscript
+      ><p class="noscript">
+        Imgrid needs JavaScript to arrange and export images. Enable it in your
+        browser to get started.
+      </p></noscript
+    >
+  </body>
+</html>
