@@ -15,7 +15,9 @@ A private image grid studio made with HTML, CSS and vanilla JavaScript.
 - Contact-sheet numbers, filenames or custom captions with adjustable text colours and size.
 - Undo/redo, keyboard shortcuts and portable `.imgrid` project files containing original images and edits.
 - PNG, JPEG, WebP and single-page raster PDF exports. Resolution multipliers and quality controls, with no watermark.
-- Responsive interface and a local sample collection. All processing runs in the browser; there is no upload endpoint, analytics, account or runtime dependency.
+- Responsive interface and a local sample collection. Image processing runs in the browser; there is no image upload endpoint, account or runtime dependency for the editor.
+
+The page includes Google Analytics with measurement ID `G-FERPT02DWQ`, shared with hch.no, for site usage statistics. Image files are processed locally; the editor does not send images or filenames to Analytics.
 
 ## Run locally
 
