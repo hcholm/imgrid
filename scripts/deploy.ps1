@@ -16,7 +16,7 @@ $taskStaging = Join-Path $taskRoot '.local'
 New-Item -ItemType Directory -Force -Path $taskStaging -WhatIf:$false | Out-Null
 $taskArchive = Join-Path $taskStaging 'imgrid.tar.gz'
 $taskRemoteArchive = '/tmp/imgrid-' + [guid]::NewGuid().ToString('N') + '.tar.gz'
-$taskFiles = @('index.html','styles.css','app.js','core.mjs','render.mjs','LICENSE','assets')
+$taskFiles = @('index.html','styles.css','app.js','core.js','render.js','LICENSE','assets')
 foreach ($taskFile in $taskFiles) {
   if (-not (Test-Path -LiteralPath (Join-Path $taskRoot $taskFile))) { throw "Missing app file: $taskFile" }
 }

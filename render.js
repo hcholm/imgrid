@@ -1,4 +1,4 @@
-import { layoutCells, imagePlacement } from "./core.mjs";
+import { layoutCells, imagePlacement } from "./core.js";
 
 function roundRect(c, x, y, w, h, r) {
   c.beginPath();

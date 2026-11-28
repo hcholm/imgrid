@@ -1,15 +1,21 @@
-import { cp, mkdir } from "node:fs/promises";
+import { cp, mkdir, unlink } from "node:fs/promises";
 import { resolve, join } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const destination = join(root, "dist", "imgrid");
 await mkdir(destination, { recursive: true });
+// Remove superseded browser modules from previously prepared FTP folders.
+for (const obsolete of ["core.mjs", "render.mjs"]) {
+  await unlink(join(destination, obsolete)).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+}
 for (const file of [
   "index.html",
   "styles.css",
   "app.js",
-  "core.mjs",
-  "render.mjs",
+  "core.js",
+  "render.js",
   "LICENSE",
   "assets",
 ]) {

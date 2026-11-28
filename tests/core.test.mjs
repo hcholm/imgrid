@@ -9,7 +9,7 @@ import {
   moveItems,
   exportDimensions,
   pdfFromJpeg,
-} from "../core.mjs";
+} from "../core.js";
 
 test("layout geometry stays inside the canvas and cells never overlap", () => {
   for (const layout of ["grid", "featured", "rows", "column"])

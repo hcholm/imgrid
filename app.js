@@ -1,4 +1,4 @@
-import { drawComposition } from "./render.mjs";
+import { drawComposition } from "./render.js";
 import {
   defaults,
   imageDefaults,
@@ -10,7 +10,7 @@ import {
   moveItems,
   exportDimensions,
   pdfFromJpeg,
-} from "./core.mjs";
+} from "./core.js";
 
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];

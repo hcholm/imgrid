@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { drawComposition } from "../render.mjs";
-import { defaults, imageDefaults, pdfFromJpeg } from "../core.mjs";
+import { drawComposition } from "../render.js";
+import { defaults, imageDefaults, pdfFromJpeg } from "../core.js";
 
 function fixture(settings = {}, image = {}) {
   const src = createCanvas(200, 100),
