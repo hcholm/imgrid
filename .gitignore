@@ -1,5 +1,6 @@
 homepage/
 node_modules/
+dist/
 .local/
 test-results/
 *.log

@@ -41,7 +41,15 @@ The development dependencies are used only for tests. Tests exercise layout boun
 
 Imgrid and the homepage are independent repositories. This repository deploys **only** `/eget/hch.no/www/imgrid`; the homepage repository contains its own project listing and deployment.
 
-The GitHub Actions workflow tests pushes and pull requests, then deploys `main` to `hcholm@hch.no`. Configure a `DEPLOY_SSH_PRIVATE_KEY` repository secret with a deploy key authorized on that host. The app never needs the key or any server-side service.
+For manual FTP upload, prepare a folder containing only the public app files:
+
+```sh
+npm run package
+```
+
+Upload the **contents of `dist/imgrid/`** to `/eget/hch.no/www/imgrid/`. No ZIP, build tooling or dependencies need uploading. The homepage has its own source repository and public output folder.
+
+The GitHub Actions workflow tests pushes and pull requests. SSH deployment runs only when triggered manually with **Run workflow** on `main`. To use it later, configure a `DEPLOY_SSH_PRIVATE_KEY` repository secret with a deploy key authorized for `hcholm@hch.no`. The app never needs the key or any server-side service.
 
 To deploy from a machine with existing SSH access:
 
